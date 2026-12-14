@@ -30,6 +30,13 @@ def validate(text):
         raise ValueError("entry must not be only whitespace")
     if len(text.split()) > MAX_WORDS:
         raise ValueError("entry must be under 120 words, got %d" % len(text.split()))
+    # Both halves must survive any edit: a formula with no filled
+    # example (or the reverse) is not what the sponsor asked for.
+    if not text.startswith("FORMULA:") or "\nEXAMPLE:" not in text:
+        raise ValueError("entry needs a FORMULA line and an EXAMPLE line")
+    for slot in ("softbox", "85mm", "f/8", "4:5"):
+        if text.count(slot) != 2:
+            raise ValueError("slot %r must appear in formula and example" % slot)
     text.encode("utf-8")
 
 
